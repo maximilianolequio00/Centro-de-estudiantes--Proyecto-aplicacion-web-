@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Estudiantes — Instituto N°57</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --primary: #2D6BE4;
+      --primary-dark: #1a4fb5;
+      --primary-light: #dce8ff;
+      --accent: #F97316;
+      --accent-light: #fff0e6;
+      --success: #16A34A;
+      --success-light: #dcfce7;
+      --surface: #F8FAFF;
+      --surface-2: #eef3ff;
+      --border: #dbe4f5;
+      --text: #1a2340;
+      --text-muted: #5a6a8a;
+      --white: #ffffff;
+      --sidebar-w: 220px;
+      --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Sora', sans-serif; }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; }
+    .screen.active { display: flex; }
+
+    /* ===== LOGIN ===== */
+    #login-screen {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a2f6b 0%, #2D6BE4 50%, #5b9bff 100%);
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #login-screen::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      top: -200px; right: -100px;
+    }
+    #login-screen::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(249,115,22,0.15);
+      bottom: -100px; left: -50px;
+    }
+    .login-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 2.5rem 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+      position: relative;
+      z-index: 1;
+    }
+    .login-logo {
+      width: 52px; height: 52px;
+      background: var(--primary);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; color: white;
+      margin-bottom: 1.2rem;
+    }
+    .login-card h2 { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+    .login-card p.sub { color: var(--text-muted); font-size: .88rem; margin-bottom: 1.6rem; }
+    .form-label { font-size: .82rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: .6rem .85rem;
+      font-size: .92rem;
+      background: var(--surface);
+      transition: border .2s, box-shadow .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(45,107,228,.15);
+      background: white;
+    }
+    .btn-primary-custom {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: .65rem 1.5rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background .2s, transform .1s;
+    }
+    .btn-primary-custom:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-secondary-custom {
+      background: var(--surface-2);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .65rem 1.5rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background .2s;
+    }
+    .btn-secondary-custom:hover { background: var(--primary-light); }
+    .role-selector { display: flex; gap: .5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+    .role-btn {
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+      padding: .45rem .5rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--text-muted);
+    }
+    .role-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* ===== MAIN LAYOUT ===== */
+    #main-screen { flex-direction: row; min-height: 100vh; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--white);
+      border-right: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1.1rem 1rem;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: .95rem; flex-shrink: 0;
+    }
+    .brand-text { font-family: 'Sora', sans-serif; font-size: .82rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .brand-text span { display: block; font-weight: 400; font-size: .72rem; color: var(--text-muted); }
+    .sidebar-nav { flex: 1; padding: 1rem .75rem; display: flex; flex-direction: column; gap: .15rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .55rem .8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all .2s;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--primary); }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .nav-item i { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: .75rem;
+      border-top: 1.5px solid var(--border);
+    }
+    .user-pill {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .7rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .user-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: .75rem; font-weight: 700; flex-shrink: 0;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-info strong { font-size: .82rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-info small { font-size: .72rem; color: var(--text-muted); text-transform: capitalize; }
+    .btn-logout { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: .9rem; padding: .2rem; }
+    .btn-logout:hover { color: #dc3545; }
+
+    /* ===== CONTENT ===== */
+    .content { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; padding: 1.8rem 2rem; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; }
+    .page-header p { color: var(--text-muted); font-size: .88rem; margin-top: .2rem; }
+
+    /* ===== CARDS ===== */
+    .card-custom {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 1.2rem;
+      transition: box-shadow .2s;
+    }
+    .card-custom:hover { box-shadow: 0 4px 20px rgba(45,107,228,.1); }
+
+    /* ===== BADGES ===== */
+    .badge-role {
+      display: inline-flex; align-items: center;
+      padding: .2rem .65rem;
+      border-radius: 20px;
+      font-size: .73rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+    .badge-alumno { background: var(--surface-2); color: var(--primary); }
+    .badge-docente { background: #fef9c3; color: #854d0e; }
+    .badge-delegado { background: #f0fdf4; color: #166534; }
+    .badge-admin { background: #fdf2f8; color: #9d174d; }
+    .badge-cat {
+      display: inline-flex; align-items: center;
+      padding: .15rem .55rem;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .badge-academico { background: var(--primary-light); color: var(--primary); }
+    .badge-social { background: #f0fdf4; color: #16a34a; }
+    .badge-institucional { background: #fff7ed; color: #c2410c; }
+    .badge-urgente { background: #fef2f2; color: #dc2626; }
+
+    /* ===== HOME ===== */
+    .welcome-banner {
+      background: linear-gradient(120deg, var(--primary) 0%, #4a8af7 100%);
+      border-radius: var(--radius);
+      padding: 1.5rem 2rem;
+      color: white;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: '\f19d';
+      font-family: 'Bootstrap-Icons';
+      position: absolute; right: 2rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: 4rem;
+      opacity: .12;
+    }
+    .welcome-banner h3 { font-size: 1.2rem; font-weight: 700; }
+    .welcome-banner p { font-size: .88rem; opacity: .85; margin: .2rem 0 0; }
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 1rem 1.2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .stat-val { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: .77rem; color: var(--text-muted); margin-top: .15rem; }
+
+    /* ===== EVENTS ===== */
+    .event-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 1rem 1.2rem;
+      margin-bottom: .75rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .event-date-box {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: .5rem .7rem;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 52px;
+    }
+    .event-date-box .day { font-size: 1.3rem; font-weight: 700; font-family: 'Sora', sans-serif; line-height: 1; }
+    .event-date-box .month { font-size: .68rem; font-weight: 600; text-transform: uppercase; }
+    .event-title { font-weight: 600; font-size: .95rem; margin-bottom: .2rem; }
+    .event-meta { font-size: .8rem; color: var(--text-muted); }
+    .badge-estado { padding: .2rem .55rem; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+    .badge-abierto { background: #dcfce7; color: #16a34a; }
+    .badge-cerrado { background: #fef2f2; color: #dc2626; }
+    .badge-finalizado { background: var(--surface-2); color: var(--text-muted); }
+    .btn-inscribir {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: .3rem .8rem;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+      white-space: nowrap;
+    }
+    .btn-inscribir:hover { background: var(--primary-dark); }
+    .btn-inscribir.inscripto { background: var(--success); cursor: default; }
+    .btn-add {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--primary);
+      color: white; border: none;
+      border-radius: 10px;
+      padding: .5rem 1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+      transition: background .2s;
+    }
+    .btn-add:hover { background: var(--primary-dark); }
+
+    /* ===== CALENDAR ===== */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: .4rem;
+      margin-top: .75rem;
+    }
+    .cal-day-header {
+      text-align: center;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: .3rem 0;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: .35rem;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all .15s;
+      font-size: .82rem;
+    }
+    .cal-day:hover { background: var(--surface-2); border-color: var(--border); }
+    .cal-day.other-month { opacity: .3; }
+    .cal-day.today { background: var(--primary-light); border-color: var(--primary); font-weight: 700; color: var(--primary); }
+    .cal-day.has-public { background: #f0fdf4; border-color: #86efac; }
+    .cal-day.has-private { background: #eff6ff; border-color: #93c5fd; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; }
+    .cal-dot.public { background: var(--success); }
+    .cal-dot.private { background: var(--primary); }
+    .cal-legend { display: flex; gap: 1rem; margin-top: .75rem; font-size: .8rem; align-items: center; color: var(--text-muted); }
+    .cal-legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: .3rem; }
+
+    /* ===== REGLAMENTO ===== */
+    .doc-item {
+      display: flex; align-items: center; gap: .9rem;
+      padding: .85rem 1rem;
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      margin-bottom: .6rem;
+      transition: box-shadow .2s;
+      cursor: pointer;
+    }
+    .doc-item:hover { box-shadow: 0 4px 16px rgba(45,107,228,.1); }
+    .doc-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #dc2626;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .doc-name { font-weight: 600; font-size: .9rem; }
+    .doc-meta { font-size: .78rem; color: var(--text-muted); }
+
+    /* ===== GALLERY ===== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: .7rem;
+    }
+    .gallery-item {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+    }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .gallery-item:hover img { transform: scale(1.08); }
+    .gallery-item .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.55) 0%, transparent 50%);
+      opacity: 0; transition: opacity .2s;
+      display: flex; align-items: flex-end; padding: .5rem;
+      font-size: .75rem; color: white; font-weight: 600;
+    }
+    .gallery-item:hover .overlay { opacity: 1; }
+
+    /* ===== NOVEDADES ===== */
+    .novedad-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 1rem 1.2rem;
+      margin-bottom: .75rem;
+      transition: box-shadow .2s;
+    }
+    .novedad-card:hover { box-shadow: 0 4px 16px rgba(45,107,228,.08); }
+    .novedad-card.destacada { border-left: 4px solid var(--accent); }
+    .novedad-meta { font-size: .78rem; color: var(--text-muted); margin-top: .35rem; }
+
+    /* ===== MODALS ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.8rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.25);
+      position: relative;
+    }
+    .modal-box h4 { font-family: 'Sora', sans-serif; font-weight: 700; margin-bottom: 1rem; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      padding: .75rem 2rem;
+      margin-left: var(--sidebar-w);
+      position: sticky;
+      top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-title { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 600; }
+    .input-search {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: .35rem .8rem .35rem 2.2rem;
+      font-size: .85rem;
+      background: var(--surface);
+      outline: none;
+      width: 200px;
+      transition: border .2s;
+    }
+    .input-search:focus { border-color: var(--primary); }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: .85rem; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .content, .topbar { margin-left: 0; }
+      .content { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="login-logo"><i class="bi bi-mortarboard-fill"></i></div>
+    <h2>¡Bienvenido/a a la Página del Centro!</h2>
+    <p class="sub">Instituto Superior N°57 — Centro de Estudiantes Digital</p>
+
+    <div class="mb-3">
+      <label class="form-label">Usuario (DNI)</label>
+      <input type="text" class="form-control" id="login-user" placeholder="Ej: 12345678" value="12345678" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Contraseña</label>
+      <input type="password" class="form-control" id="login-pass" placeholder="••••••••" value="1234" />
+    </div>
+    <div class="mb-4">
+      <label class="form-label">Perfil</label>
+      <div class="role-selector" id="role-selector">
+        <div class="role-btn active" data-role="alumno"><i class="bi bi-person"></i><br>Alumno</div>
+        <div class="role-btn" data-role="docente"><i class="bi bi-book"></i><br>Docente</div>
+        <div class="role-btn" data-role="delegado"><i class="bi bi-people"></i><br>Centro</div>
+        <div class="role-btn" data-role="admin"><i class="bi bi-shield"></i><br>Admin</div>
+      </div>
+    </div>
+    <button class="btn-primary-custom mb-2" onclick="doLogin()">Iniciar Sesión</button>
+    <button class="btn-secondary-custom" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- ================= MAIN SCREEN ================= -->
+<div id="main-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <div class="brand-text">Centro<br><span>Instituto N°57</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showPage('home')"><i class="bi bi-house-fill"></i> Inicio</a>
+      <a class="nav-item" onclick="showPage('eventos')"><i class="bi bi-calendar-event-fill"></i> Eventos</a>
+      <a class="nav-item" onclick="showPage('calendario')"><i class="bi bi-calendar3"></i> Calendario</a>
+      <a class="nav-item" onclick="showPage('reglamento')"><i class="bi bi-file-earmark-text-fill"></i> Reglamento</a>
+      <a class="nav-item" onclick="showPage('galeria')"><i class="bi bi-images"></i> Galería</a>
+      <a class="nav-item" id="nav-usuario" onclick="showPage('perfil')"><i class="bi bi-person-circle"></i> Mi Perfil</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info">
+          <strong id="user-name">—</strong>
+          <small id="user-role">—</small>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Salir"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Inicio</span>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" class="input-search" placeholder="Buscar…" />
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" style="margin-top: 56px;">
+
+    <!-- ===== HOME ===== -->
+    <div class="page active" id="page-home">
+      <div class="welcome-banner">
+        <h3 id="home-welcome">¡Bienvenido/a!</h3>
+        <p>Este es el espacio digital del Centro de Estudiantes del Instituto N°57.</p>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dce8ff;color:var(--primary)"><i class="bi bi-megaphone-fill"></i></div>
+            <div><div class="stat-val">12</div><div class="stat-label">Novedades</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;color:var(--success)"><i class="bi bi-calendar-check-fill"></i></div>
+            <div><div class="stat-val">4</div><div class="stat-label">Eventos activos</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fff0e6;color:var(--accent)"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+            <div><div class="stat-val">8</div><div class="stat-label">Documentos</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fdf2f8;color:#9d174d"><i class="bi bi-people-fill"></i></div>
+            <div><div class="stat-val">127</div><div class="stat-label">Estudiantes</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="card-custom">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0" style="font-size:.95rem;font-weight:700"><i class="bi bi-megaphone-fill text-primary me-2"></i>Últimas Novedades</h5>
+            </div>
+            <div class="novedad-card destacada">
+              <div class="d-flex gap-2 mb-1 flex-wrap">
+                <span class="badge-cat badge-academico">Académico</span>
+                <span class="badge-cat badge-urgente">Urgente</span>
+              </div>
+              <div style="font-weight:600;font-size:.92rem;">Inscripción a Materias — Cuatrimestre 2025</div>
+              <div class="novedad-meta"><i class="bi bi-person me-1"></i>Prof. García · <i class="bi bi-clock me-1"></i>Hace 2 horas</div>
+            </div>
+            <div class="novedad-card">
+              <span class="badge-cat badge-social">Social</span>
+              <div style="font-weight:600;font-size:.92rem;margin-top:.3rem;">Jornada de bienvenida para ingresantes</div>
+              <div class="novedad-meta"><i class="bi bi-person me-1"></i>Centro de Estudiantes · <i class="bi bi-clock me-1"></i>Ayer</div>
+            </div>
+            <div class="novedad-card">
+              <span class="badge-cat badge-institucional">Institucional</span>
+              <div style="font-weight:600;font-size:.92rem;margin-top:.3rem;">Actualización del reglamento de convivencia</div>
+              <div class="novedad-meta"><i class="bi bi-person me-1"></i>Dirección · <i class="bi bi-clock me-1"></i>3 días</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="card-custom">
+            <h5 class="mb-3" style="font-size:.95rem;font-weight:700"><i class="bi bi-calendar3 text-primary me-2"></i>Próximos Eventos</h5>
+            <div class="event-card" style="padding:.7rem .9rem;">
+              <div class="event-date-box"><div class="day">18</div><div class="month">Jun</div></div>
+              <div>
+                <div class="event-title" style="font-size:.85rem;">Parcial de Matemáticas</div>
+                <div class="event-meta">17:30 · Aula 3</div>
+              </div>
+            </div>
+            <div class="event-card" style="padding:.7rem .9rem;">
+              <div class="event-date-box"><div class="day">20</div><div class="month">Ago</div></div>
+              <div>
+                <div class="event-title" style="font-size:.85rem;">Inscripción a Materias</div>
+                <div class="event-meta">Online · Cupo: 80</div>
+              </div>
+            </div>
+            <div class="event-card" style="padding:.7rem .9rem;">
+              <div class="event-date-box" style="background:#fff0e6;color:var(--accent)"><div class="day">25</div><div class="month">Jun</div></div>
+              <div>
+                <div class="event-title" style="font-size:.85rem;">Jornada de Ciencia de Datos</div>
+                <div class="event-meta">Todo el día · Salón principal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EVENTOS ===== -->
+    <div class="page" id="page-eventos">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div>
+          <h2>Eventos</h2>
+          <p>Eventos y actividades del Centro de Estudiantes</p>
+        </div>
+        <button class="btn-add can-create" onclick="openModal('modal-evento')" style="display:none"><i class="bi bi-plus-lg"></i> Agregar Evento</button>
+      </div>
+
+      <!-- Categorías inscripción (solo para alumnos y docentes) -->
+      <div class="card-custom mb-3 can-inscribir">
+        <h6 style="font-weight:700;margin-bottom:.8rem"><i class="bi bi-pencil-square text-primary me-2"></i>Anotarse a Materias</h6>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge-cat badge-academico" style="padding:.35rem .9rem;font-size:.82rem;cursor:pointer" onclick="toggleInscripcion(this,'matematicas')">Matemáticas</span>
+          <span class="badge-cat badge-academico" style="padding:.35rem .9rem;font-size:.82rem;cursor:pointer" onclick="toggleInscripcion(this,'ingles')">Inglés</span>
+          <span class="badge-cat badge-academico" style="padding:.35rem .9rem;font-size:.82rem;cursor:pointer" onclick="toggleInscripcion(this,'programacion')">Programación</span>
+          <span class="badge-cat badge-academico" style="padding:.35rem .9rem;font-size:.82rem;cursor:pointer" onclick="toggleInscripcion(this,'datos')">Ciencia de Datos</span>
+        </div>
+      </div>
+
+      <div id="eventos-list">
+        <div class="event-card">
+          <div class="event-date-box"><div class="day">18</div><div class="month">Jun</div></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+              <div class="event-title">Parcial de Matemáticas</div>
+              <span class="badge-estado badge-abierto">Abierto</span>
+            </div>
+            <div class="event-meta"><i class="bi bi-geo-alt me-1"></i>Aula 3 · <i class="bi bi-clock me-1"></i>17:30 hs · <i class="bi bi-people me-1"></i>Cupo: 40</div>
+            <div class="event-meta mt-1">Ven en el calendario para más detalles.</div>
+          </div>
+          <button class="btn-inscribir can-inscribir" onclick="inscribir(this)">Inscribirse</button>
+        </div>
+        <div class="event-card">
+          <div class="event-date-box"><div class="day">20</div><div class="month">Ago</div></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+              <div class="event-title">Inscripción a Materias 2do Cuatrimestre</div>
+              <span class="badge-estado badge-abierto">Abierto</span>
+            </div>
+            <div class="event-meta"><i class="bi bi-laptop me-1"></i>Online · <i class="bi bi-people me-1"></i>Sin cupo límite</div>
+          </div>
+          <button class="btn-inscribir can-inscribir" onclick="inscribir(this)">Inscribirse</button>
+        </div>
+        <div class="event-card">
+          <div class="event-date-box" style="background:#fff0e6;color:var(--accent)"><div class="day">25</div><div class="month">Jun</div></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+              <div class="event-title">Jornada de Ciencia de Datos e IA</div>
+              <span class="badge-estado badge-abierto">Abierto</span>
+            </div>
+            <div class="event-meta"><i class="bi bi-geo-alt me-1"></i>Salón Principal · <i class="bi bi-clock me-1"></i>9:00 hs · <i class="bi bi-people me-1"></i>Cupo: 80</div>
+          </div>
+          <button class="btn-inscribir can-inscribir" onclick="inscribir(this)">Inscribirse</button>
+        </div>
+        <div class="event-card">
+          <div class="event-date-box" style="background:#f0fdf4;color:var(--success)"><div class="day">10</div><div class="month">Jul</div></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+              <div class="event-title">Asamblea General del Centro de Estudiantes</div>
+              <span class="badge-estado badge-abierto">Abierto</span>
+            </div>
+            <div class="event-meta"><i class="bi bi-geo-alt me-1"></i>Aula Magna · <i class="bi bi-clock me-1"></i>18:00 hs</div>
+          </div>
+          <button class="btn-inscribir can-inscribir" onclick="inscribir(this)">Inscribirse</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CALENDARIO ===== -->
+    <div class="page" id="page-calendario">
+      <div class="page-header">
+        <h2>Calendario Académico</h2>
+        <p>Verde = fechas públicas · Azul = fechas privadas (propias)</p>
+      </div>
+      <div class="card-custom">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <button onclick="calNav(-1)" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--text-muted)"><i class="bi bi-chevron-left"></i></button>
+          <h5 id="cal-title" style="font-size:1rem;font-weight:700;margin:0"></h5>
+          <button onclick="calNav(1)" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--text-muted)"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="cal-grid" id="cal-headers">
+          <div class="cal-day-header">Dom</div><div class="cal-day-header">Lun</div>
+          <div class="cal-day-header">Mar</div><div class="cal-day-header">Mié</div>
+          <div class="cal-day-header">Jue</div><div class="cal-day-header">Vie</div>
+          <div class="cal-day-header">Sáb</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <span><span class="cal-legend-dot" style="background:#16a34a"></span>Fechas públicas</span>
+          <span><span class="cal-legend-dot" style="background:var(--primary)"></span>Mis fechas</span>
+          <button class="btn-add ms-auto can-alumno" onclick="openModal('modal-cal')" style="font-size:.78rem;padding:.3rem .8rem">
+            <i class="bi bi-plus-lg"></i> Agregar fecha
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REGLAMENTO ===== -->
+    <div class="page" id="page-reglamento">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div>
+          <h2>Reglamentación</h2>
+          <p>Documentos oficiales del instituto</p>
+        </div>
+        <button class="btn-add can-admin" style="display:none" onclick="openModal('modal-doc')"><i class="bi bi-plus-lg"></i> Subir Documento</button>
+      </div>
+      <div class="card-custom mb-3">
+        <div class="mb-3" style="font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">Horario</div>
+        <div class="doc-item" onclick="alert('Horario institucional: 17:30 a 21:40 hs')">
+          <div class="doc-icon"><i class="bi bi-clock-fill"></i></div>
+          <div>
+            <div class="doc-name">Horario Institucional</div>
+            <div class="doc-meta">17:30 a 21:40 hs · Actualizado 2025</div>
+          </div>
+          <i class="bi bi-chevron-right ms-auto" style="color:var(--text-muted)"></i>
+        </div>
+      </div>
+      <div class="card-custom mb-3">
+        <div class="mb-3" style="font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">Pautas y Convivencia</div>
+        <div class="doc-item" onclick="openModalDoc('Pautas de Convivencia','Respetar a compañeros y docentes. Mantener limpio el espacio. Puntualidad requerida. No uso de celulares durante clases sin autorización docente.')">
+          <div class="doc-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div>
+            <div class="doc-name">Pautas de Convivencia</div>
+            <div class="doc-meta">Régimen académico · v2.1</div>
+          </div>
+          <i class="bi bi-chevron-right ms-auto" style="color:var(--text-muted)"></i>
+        </div>
+        <div class="doc-item" onclick="openModalDoc('Régimen de Cursada','Asistencia mínima requerida: 75%. Parciales con nota mínima de 6 para regularizar. Recuperatorios disponibles una vez por materia.')">
+          <div class="doc-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div>
+            <div class="doc-name">Régimen de Cursada</div>
+            <div class="doc-meta">Régimen académico · v3.0</div>
+          </div>
+          <i class="bi bi-chevron-right ms-auto" style="color:var(--text-muted)"></i>
+        </div>
+        <div class="doc-item" onclick="openModalDoc('Reglamento de Becas','Las becas cubren el 50% o 100% del arancel. Requisito: promedio mayor a 7 y situación socioeconómica acreditada. Solicitar antes del 31 de marzo.')">
+          <div class="doc-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div>
+            <div class="doc-name">Reglamento de Becas</div>
+            <div class="doc-meta">Becas · v1.0</div>
+          </div>
+          <i class="bi bi-chevron-right ms-auto" style="color:var(--text-muted)"></i>
+        </div>
+      </div>
+      <div class="card-custom">
+        <div class="mb-3" style="font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">Preguntas Frecuentes</div>
+        <div style="font-size:.88rem;color:var(--text-muted);line-height:1.7">
+          <p><strong>¿Cómo me inscribo a materias?</strong><br>Accedé a la sección Eventos y buscá "Inscripción a Materias".</p>
+          <p><strong>¿Cuál es el horario de cursada?</strong><br>De 17:30 a 21:40 hs de lunes a viernes.</p>
+          <p><strong>¿Cómo contacto al Centro de Estudiantes?</strong><br>Mandá un mensaje por el sistema o acercate al aula de delegados.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GALERIA ===== -->
+    <div class="page" id="page-galeria">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div>
+          <h2>Galería</h2>
+          <p>Fotos de eventos y actividades</p>
+        </div>
+        <button class="btn-add can-docente" style="display:none" onclick="openModal('modal-foto')"><i class="bi bi-upload"></i> Subir Foto</button>
+      </div>
+      <div class="card-custom mb-3">
+        <h6 style="font-weight:700;margin-bottom:1rem">📸 Nuevo Curso con Cupos — Prof. Martínez</h6>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="lightbox('Mesa de Examen')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#dce8ff,#93c5fd);display:flex;align-items:center;justify-content:center;font-size:1.8rem">🎓</div>
+            <div class="overlay">Mesa de Examen</div>
+          </div>
+          <div class="gallery-item" onclick="lightbox('Jornada IA')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#dcfce7,#86efac);display:flex;align-items:center;justify-content:center;font-size:1.8rem">🤖</div>
+            <div class="overlay">Jornada IA</div>
+          </div>
+          <div class="gallery-item" onclick="lightbox('Clase Inaugural')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#fef9c3,#fde047);display:flex;align-items:center;justify-content:center;font-size:1.8rem">📚</div>
+            <div class="overlay">Clase Inaugural</div>
+          </div>
+          <div class="gallery-item" onclick="lightbox('Parcial Programación')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#fff0e6,#fdba74);display:flex;align-items:center;justify-content:center;font-size:1.8rem">💻</div>
+            <div class="overlay">Parcial Programación</div>
+          </div>
+          <div class="gallery-item" onclick="lightbox('Presentación Final')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#fdf2f8,#f0abfc);display:flex;align-items:center;justify-content:center;font-size:1.8rem">🏆</div>
+            <div class="overlay">Presentación Final</div>
+          </div>
+          <div class="gallery-item" onclick="lightbox('Asamblea Estudiantil')">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#f0fdf4,#4ade80);display:flex;align-items:center;justify-content:center;font-size:1.8rem">🎉</div>
+            <div class="overlay">Asamblea</div>
+          </div>
+        </div>
+        <p class="mt-2" style="font-size:.75rem;color:var(--text-muted)"><i class="bi bi-info-circle me-1"></i>La galería donde subís fotos solo es visible para Directivos y Centro de Estudiantes.</p>
+      </div>
+    </div>
+
+    <!-- ===== PERFIL ===== -->
+    <div class="page" id="page-perfil">
+      <div class="page-header">
+        <h2>Mi Perfil</h2>
+        <p>Información de tu cuenta</p>
+      </div>
+      <div class="card-custom" style="max-width:500px">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:60px;height:60px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:white;font-weight:700" id="perfil-avatar">?</div>
+          <div>
+            <div style="font-weight:700;font-size:1rem" id="perfil-nombre">—</div>
+            <div id="perfil-badge"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nombre completo</label>
+          <input type="text" class="form-control" id="perfil-input-nombre" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="perfil-input-email" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">DNI</label>
+          <input type="text" class="form-control" id="perfil-input-dni" readonly style="background:var(--surface-2)" />
+        </div>
+        <button class="btn-primary-custom" style="width:auto;padding:.5rem 1.5rem" onclick="savePerfil()">Guardar cambios</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main-screen -->
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="modal-evento">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-evento')"><i class="bi bi-x-lg"></i></button>
+    <h4><i class="bi bi-calendar-plus me-2 text-primary"></i>Agregar Evento</h4>
+    <div class="mb-3"><label class="form-label">Título del evento</label><input type="text" class="form-control" placeholder="Ej: Parcial de Matemáticas" /></div>
+    <div class="row g-2 mb-3">
+      <div class="col"><label class="form-label">Fecha inicio</label><input type="date" class="form-control" /></div>
+      <div class="col"><label class="form-label">Fecha fin</label><input type="date" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label class="form-label">Descripción</label><textarea class="form-control" rows="2" placeholder="Descripción del evento…"></textarea></div>
+    <div class="mb-3"><label class="form-label">Cupo máximo</label><input type="number" class="form-control" placeholder="Dejar vacío si no hay límite" /></div>
+    <button class="btn-primary-custom" style="width:auto;padding:.55rem 1.5rem" onclick="closeModal('modal-evento');alert('¡Evento creado!')">Crear Evento</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-cal')"><i class="bi bi-x-lg"></i></button>
+    <h4><i class="bi bi-calendar-plus me-2 text-primary"></i>Agregar Fecha al Calendario</h4>
+    <div class="mb-3"><label class="form-label">Título</label><input type="text" class="form-control" placeholder="Ej: Examen final Inglés" /></div>
+    <div class="mb-3"><label class="form-label">Fecha</label><input type="date" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Tipo</label>
+      <select class="form-select">
+        <option value="privada">Privada (solo yo)</option>
+        <option value="publica" class="can-docente-opt">Pública (todos)</option>
+      </select>
+    </div>
+    <button class="btn-primary-custom" style="width:auto;padding:.55rem 1.5rem" onclick="closeModal('modal-cal');alert('¡Fecha agregada!')">Agregar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-doc">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-doc')"><i class="bi bi-x-lg"></i></button>
+    <h4><i class="bi bi-upload me-2 text-primary"></i>Subir Documento</h4>
+    <div class="mb-3"><label class="form-label">Nombre del documento</label><input type="text" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Categoría</label>
+      <select class="form-select">
+        <option>Régimen académico</option><option>Convivencia</option><option>Becas</option><option>Centro de Estudiantes</option>
+      </select>
+    </div>
+    <div class="mb-3"><label class="form-label">Archivo PDF</label><input type="file" class="form-control" accept=".pdf" /></div>
+    <button class="btn-primary-custom" style="width:auto;padding:.55rem 1.5rem" onclick="closeModal('modal-doc');alert('Documento subido!')">Subir</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-foto">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-foto')"><i class="bi bi-x-lg"></i></button>
+    <h4><i class="bi bi-images me-2 text-primary"></i>Subir Foto</h4>
+    <div class="mb-3"><label class="form-label">Descripción</label><input type="text" class="form-control" placeholder="Ej: Mesa de Examen" /></div>
+    <div class="mb-3"><label class="form-label">Imagen</label><input type="file" class="form-control" accept="image/*" /></div>
+    <button class="btn-primary-custom" style="width:auto;padding:.55rem 1.5rem" onclick="closeModal('modal-foto');alert('¡Foto subida!')">Subir</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-docview">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-docview')"><i class="bi bi-x-lg"></i></button>
+    <h4 id="docview-title"></h4>
+    <p id="docview-body" style="font-size:.9rem;color:var(--text-muted);line-height:1.7;margin-top:.5rem"></p>
+    <button class="btn-secondary-custom mt-3" style="width:auto;padding:.45rem 1.2rem" onclick="closeModal('modal-docview')">Cerrar</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ===== STATE =====
+let currentRole = 'alumno';
+let currentUser = { nombre: 'Juan Pérez', dni: '12345678', email: 'juan@instituto.edu' };
+let calDate = new Date();
+
+const rolesData = {
+  alumno:   { nombre: 'Juan Pérez',       email: 'juan@instituto.edu',    dni: '12345678' },
+  docente:  { nombre: 'Prof. García',      email: 'garcia@instituto.edu',  dni: '87654321' },
+  delegado: { nombre: 'María Delegada',    email: 'maria@instituto.edu',   dni: '11223344' },
+  admin:    { nombre: 'Admin Instituto',   email: 'admin@instituto.edu',   dni: '99887766' },
+};
+
+// ===== ROLE SELECTOR =====
+document.querySelectorAll('.role-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentRole = btn.dataset.role;
+  });
+});
+
+// ===== LOGIN =====
+function doLogin() {
+  currentUser = rolesData[currentRole];
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('main-screen').classList.add('active');
+  applyRole();
+  showPage('home');
+  renderCalendar();
+}
+
+function doLogout() {
+  document.getElementById('main-screen').classList.remove('active');
+  document.getElementById('login-screen').classList.add('active');
+}
+
+// ===== ROLE PERMISSIONS =====
+function applyRole() {
+  const r = currentRole;
+  const initials = currentUser.nombre.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-name').textContent = currentUser.nombre;
+  document.getElementById('user-role').textContent = r.charAt(0).toUpperCase()+r.slice(1);
+  document.getElementById('home-welcome').textContent = ¡Bienvenido/a, ${currentUser.nombre.split(' ')[0]}!;
+
+  // perfil
+  document.getElementById('perfil-avatar').textContent = initials;
+  document.getElementById('perfil-nombre').textContent = currentUser.nombre;
+  document.getElementById('perfil-input-nombre').value = currentUser.nombre;
+  document.getElementById('perfil-input-email').value = currentUser.email;
+  document.getElementById('perfil-input-dni').value = currentUser.dni;
+
+  const badgeMap = { alumno:'badge-alumno', docente:'badge-docente', delegado:'badge-delegado', admin:'badge-admin' };
+  const labelMap = { alumno:'Alumno', docente:'Docente', delegado:'Delegado / Centro', admin:'Administrador' };
+  document.getElementById('perfil-badge').innerHTML = <span class="badge-role ${badgeMap[r]}">${labelMap[r]}</span>;
+
+  // visibility
+  const canCreate = r === 'docente' || r === 'delegado' || r === 'admin';
+  const canAdmin  = r === 'admin';
+  const isDocente = r === 'docente' || r === 'delegado' || r === 'admin';
+
+  document.querySelectorAll('.can-create').forEach(el => el.style.display = canCreate ? '' : 'none');
+  document.querySelectorAll('.can-admin').forEach(el => el.style.display = canAdmin ? '' : 'none');
+  document.querySelectorAll('.can-docente').forEach(el => el.style.display = isDocente ? '' : 'none');
+  // inscribirse: alumnos y todos excepto... todos pueden inscribirse en este mockup
+  document.querySelectorAll('.can-inscribir').forEach(el => el.style.display = '');
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const titles = { home:'Inicio', eventos:'Eventos', calendario:'Calendario', reglamento:'Reglamentación', galeria:'Galería', perfil:'Mi Perfil' };
+  document.getElementById('topbar-title').textContent = titles[name] || '';
+  // highlight nav
+  const navMap = { home:0, eventos:1, calendario:2, reglamento:3, galeria:4, perfil:5 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[name] !== undefined) navItems[navMap[name]].classList.add('active');
+}
+
+// ===== INSCRIBIR =====
+function inscribir(btn) {
+  if (btn.classList.contains('inscripto')) return;
+  btn.classList.add('inscripto');
+  btn.textContent = '✓ Inscripto';
+  btn.disabled = true;
+}
+
+function toggleInscripcion(el, mat) {
+  if (el.style.textDecoration === 'line-through') {
+    el.style.textDecoration = '';
+    el.style.opacity = '1';
+  } else {
+    el.style.textDecoration = 'line-through';
+    el.style.opacity = '.5';
+    alert(Te anotaste a ${mat.charAt(0).toUpperCase()+mat.slice(1)}. ¡Aparecerá en tu calendario!);
+  }
+}
+
+// ===== CALENDAR =====
+const publicDates = {
+  '2025-6-18': 'Parcial Matemáticas',
+  '2025-6-25': 'Jornada Ciencias',
+  '2025-7-10': 'Asamblea',
+  '2025-8-20': 'Inscripción Materias',
+};
+const privateDates = {};
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('cal-title').textContent = ${months[m]} ${y};
+  const first = new Date(y,m,1).getDay();
+  const days = new Date(y,m+1,0).getDate();
+  const today = new Date();
+  grid.innerHTML = '';
+  for (let i=0;i<first;i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.textContent = new Date(y,m,-(first-1-i)).getDate();
+    grid.appendChild(d);
+  }
+  for (let d=1;d<=days;d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+    const key = ${y}-${m}-${d};
+    if (publicDates[key]) { el.classList.add('has-public'); const dot=document.createElement('div');dot.className='cal-dot public';el.appendChild(dot); el.title=publicDates[key]; }
+    if (privateDates[key]) { el.classList.add('has-private'); const dot=document.createElement('div');dot.className='cal-dot private';el.appendChild(dot); }
+    if (d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear()) el.classList.add('today');
+    grid.appendChild(el);
+  }
+}
+
+function calNav(dir) { calDate.setMonth(calDate.getMonth()+dir); renderCalendar(); }
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModalDoc(title, body) {
+  document.getElementById('docview-title').textContent = title;
+  document.getElementById('docview-body').textContent = body;
+  openModal('modal-docview');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function lightbox(name) { alert(📸 "${name}" — Vista previa de la imagen (se implementaría lightbox en producción)); }
+
+// ===== PERFIL =====
+function savePerfil() {
+  currentUser.nombre = document.getElementById('perfil-input-nombre').value;
+  currentUser.email = document.getElementById('perfil-input-email').value;
+  document.getElementById('user-name').textContent = currentUser.nombre;
+  document.getElementById('perfil-nombre').textContent = currentUser.nombre;
+  alert('¡Perfil guardado correctamente!');
+}
+</script>
+</body>
+</html>
